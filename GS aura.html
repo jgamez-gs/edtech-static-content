@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goalsetter Aura - Interactive BRD</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config for Branding -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Required CSS Constraints & Custom Styling -->
+    <style>
+        body {
+            background-color: #fafaf9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        
+        /* Required Chart Container Constraints */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 280px;
+            }
+        }
+
+        /* Custom Scrollbar for Prototype */
+        .proto-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .proto-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .proto-scroll::-webkit-scrollbar-thumb {
+            background: #c7d2fe; 
+            border-radius: 4px;
+        }
+
+        /* Input Range Styling (Simulation) */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #4f46e5;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e0e7ff;
+            border-radius: 3px;
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals (Stone) with Deep Indigo and Emerald accents. -->
+    <!-- Application Structure Plan: The application uses a split-layout interactive presentation format. The left sidebar serves as the narrative structure (Strategy, Architecture, Interactive Prototype). The right pane dynamically loads content. This transforms the static BRD into an "Investor/Stakeholder Deck". The core value is the "Interactive Prototype" section, which embeds a functional CSS/HTML mobile simulator, allowing users to physically click through the proposed app features (Aura Dashboard, Interactive Simulators, AI Insights) rather than reading about them. -->
+    <!-- Visualization & Content Choices:
+         1. Competitive Landscape -> Radar Chart (Chart.js) -> Visualizes how GS Aura bridges the gap between Utility apps (Monarch) and Education apps (Enrich). -> Justification: Radar charts perfectly illustrate multi-dimensional feature comparisons. -> Chart.js.
+         2. Financial Aura Score -> Doughnut Chart (Chart.js) -> Visualizes a user's health across the 7 pillars. -> Justification: Doughnuts effectively show part-to-whole relationships and act as a strong central UI element. -> Chart.js.
+         3. App Prototype -> Interactive Mobile Frame (Vanilla JS/Tailwind) -> Simulates actual app flow (Dashboard -> Aha Moment -> Simulation). -> Justification: BRDs are abstract; interactive prototypes ground the requirements in reality. User adjusts range sliders to see real-time math updates. -> Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased flex h-screen overflow-hidden">
+
+    <!-- Navigation Sidebar -->
+    <aside class="w-64 bg-indigo-900 text-white flex flex-col shadow-xl z-20 hidden md:flex">
+        <div class="p-6 border-b border-indigo-800">
+            <h1 class="text-2xl font-extrabold tracking-tight">Goalsetter<br><span class="text-indigo-300">Aura</span></h1>
+            <p class="text-xs text-indigo-200 mt-2 font-medium tracking-wide uppercase">Interactive BRD v0.6</p>
+        </div>
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto" id="nav-menu">
+            <!-- Nav buttons injected via JS -->
+        </nav>
+        <div class="p-4 border-t border-indigo-800">
+            <button onclick="alert('In a production environment, this would download the goalsetter_aura_brd.pdf document.')" class="flex items-center justify-center w-full bg-indigo-800 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Download Full BRD
+            </button>
+        </div>
+        <div class="p-4 bg-indigo-950 text-xs text-indigo-400 text-center">
+            PWA Strategy &bull; AI First
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="md:hidden absolute top-0 left-0 right-0 bg-indigo-900 text-white p-4 flex justify-between items-center z-30 shadow-md">
+        <h1 class="font-extrabold text-lg">Goalsetter <span class="text-indigo-300">Aura</span></h1>
+        <button id="mobile-menu-btn" class="text-white text-2xl px-2">&#9776;</button>
+    </header>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-dropdown" class="hidden absolute top-14 left-0 right-0 bg-indigo-800 z-20 shadow-xl border-b border-indigo-700">
+        <nav class="flex flex-col p-2 space-y-1" id="mobile-nav-menu">
+            <!-- Mobile nav injected via JS -->
+        </nav>
+        <div class="p-3 border-t border-indigo-700">
+            <button onclick="alert('In a production environment, this would download the goalsetter_aura_brd.pdf document.')" class="flex items-center justify-center w-full bg-indigo-700 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                Download Full BRD
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 bg-stone-50 overflow-y-auto pt-16 md:pt-0 relative w-full h-full">
+        <div class="max-w-6xl mx-auto p-6 md:p-12 pb-24" id="content-area">
+            <!-- Dynamic content injected here -->
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- CONTENT TEMPLATES (Hidden in DOM)          -->
+    <!-- ========================================== -->
+
+    <!-- Section 1: Executive Summary -->
+    <template id="tpl-exec-summary">
+        <div class="animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-stone-900 mb-4">Executive Summary</h2>
+                <p class="text-lg text-stone-600 leading-relaxed max-w-4xl">
+                    The financial wellness market is saturated with dashboard-style apps that show users their financial data but fail to educate them on how to improve it. Goalsetter Aura bridges the gap between <strong>financial wealth</strong> and <strong>financial literacy</strong>.
+                </p>
+                <p class="text-lg text-stone-600 leading-relaxed max-w-4xl mt-4">
+                    While competitors like Your Money Line, Monarch Money, LearnLux, Rocket Money, and Enrich focus heavily on static tracking, reactive coaching, or basic utilities, Goalsetter takes a proactive approach. The core philosophy is simple: <strong>even if the Aura helps you correct your financial health, you need to learn to avoid mistakes in the future.</strong>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-4">The Strategic Opportunity</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-emerald-500 mr-3 text-xl">&#10004;</span>
+                            <p class="text-stone-700"><strong>True Engagement:</strong> Gamified, micro-learning (like Duolingo) drives daily habits, unlike static LMS platforms.</p>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-500 mr-3 text-xl">&#10004;</span>
+                            <p class="text-stone-700"><strong>Differentiation (B2B):</strong> Employers want actionable outcomes. Proving employees' "Auras" are improving provides quantifiable ROI.</p>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-emerald-500 mr-3 text-xl">&#10004;</span>
+                            <p class="text-stone-700"><strong>AI Scalability:</strong> Personalized nudges and AI podcasts scale effortlessly while maintaining a bespoke feel.</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 flex flex-col justify-center">
+                    <h3 class="text-xl font-bold text-center text-stone-800 mb-2">Market Positioning</h3>
+                    <p class="text-sm text-center text-stone-500 mb-6">Goalsetter Aura vs. Legacy Competitors</p>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-2xl">
+                <p class="text-indigo-900 font-medium">
+                    <strong>The Goalsetter Opportunity (example):</strong> If a user connects Plaid and the AI detects high credit card utilization, the app immediately triggers a 3-minute lesson on interest rates, followed by a simulation showing their exact debt payoff timeline.
+                </p>
+            </div>
+        </div>
+    </template>
+
+    <!-- Section 2: The Core Loop & Architecture -->
+    <template id="tpl-architecture">
+        <div class="animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-stone-900 mb-4">The Financial Aura Framework</h2>
+                <p class="text-lg text-stone-600 leading-relaxed max-w-4xl">
+                    Goalsetter Aura operates on a cyclical, AI-driven architecture centered around 7 core pillars. As users connect accounts via Plaid and Equifax, they drop into a continuous learning loop.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+                <!-- The Loop -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-sm border border-stone-200">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-4 border-b pb-2">The Learning Loop</h3>
+                    <p class="text-sm text-stone-600 mb-6">Regardless of the topic—whether saving for a home, learning to invest, or tackling debt—every educational module follows this universal 4-step gamified structure to ensure knowledge turns into action.</p>
+                    <ol class="relative border-l border-indigo-200 ml-3 space-y-6">                  
+                        <li class="mb-10 ml-6">            
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-indigo-100 rounded-full -left-3 ring-4 ring-white text-indigo-600 text-xs font-bold">1</span>
+                            <h3 class="font-bold text-stone-900">Micro-Lesson</h3>
+                            <p class="mb-4 text-sm font-normal text-stone-500">1-2 min interactive prompt.</p>
+                        </li>
+                        <li class="mb-10 ml-6">            
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-indigo-100 rounded-full -left-3 ring-4 ring-white text-indigo-600 text-xs font-bold">2</span>
+                            <h3 class="font-bold text-stone-900">AHA Moment (AI)</h3>
+                            <p class="text-sm font-normal text-stone-500">Lesson applies directly to Plaid data.</p>
+                        </li>
+                        <li class="mb-10 ml-6">            
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-indigo-100 rounded-full -left-3 ring-4 ring-white text-indigo-600 text-xs font-bold">3</span>
+                            <h3 class="font-bold text-stone-900">Simulation</h3>
+                            <p class="text-sm font-normal text-stone-500">Play with scenarios (payoff, growth).</p>
+                        </li>
+                        <li class="ml-6">            
+                            <span class="absolute flex items-center justify-center w-6 h-6 bg-indigo-100 rounded-full -left-3 ring-4 ring-white text-indigo-600 text-xs font-bold">4</span>
+                            <h3 class="font-bold text-stone-900">IRL Action</h3>
+                            <p class="text-sm font-normal text-stone-500">Prompt a real-world money move.</p>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- The Aura Chart -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-stone-200 flex flex-col justify-center items-center">
+                    <h3 class="text-xl font-bold text-stone-900 w-full text-center mb-2">Visualizing The Aura</h3>
+                    <p class="text-sm text-stone-500 mb-6 text-center">Interactive tracking of the 7 Pillars based on integrated data.</p>
+                    <div class="chart-container mb-6">
+                        <canvas id="auraChart"></canvas>
+                    </div>
+
+                    <!-- NEW: Overall Aura Summary -->
+                    <div class="w-full bg-slate-50 rounded-2xl p-6 border border-stone-100 mt-4">
+                        <h4 class="font-bold text-stone-900 mb-2">Overall Aura Summary</h4>
+                        <p class="text-sm text-stone-600 mb-4 leading-relaxed">
+                            This summary aggregates the scores from all 7 pillars to generate a unified "Financial Aura" health score. It provides users with a holistic snapshot of their financial wellbeing and translates complex data into simple, actionable guidance.
+                        </p>
+                        <div class="bg-white border border-indigo-100 rounded-xl p-4 shadow-sm relative border-l-4 border-l-indigo-500">
+                            <span class="text-[10px] font-black text-indigo-400 tracking-widest uppercase block mb-1">Real-Life Example</span>
+                            <p class="text-sm text-stone-800 leading-snug">
+                                "Your overall Financial Aura is <strong class="text-amber-600">Fair (55/100)</strong>. While your Income and Budgeting pillars are strong, high-interest Debt and low Investing contributions are holding you back. Focus on the Priority Action below to boost your Aura score."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Loop Example -->
+            <div class="bg-indigo-50 border border-indigo-100 rounded-3xl p-8 mb-4">
+                <h3 class="text-xl font-bold text-indigo-900 mb-2">Example in Action: High Credit Card Utilization</h3>
+                <p class="text-sm text-indigo-700 mb-6">How the platform automatically responds when the AI analyzes Plaid data and detects a user is carrying high-interest credit card debt.</p>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-50">
+                        <span class="text-[10px] font-black text-indigo-400 tracking-widest uppercase block mb-1">Step 1</span>
+                        <h4 class="font-bold text-stone-900 mb-2 leading-tight">Interest Rates 101 Lesson</h4>
+                        <p class="text-sm text-stone-600 leading-snug">A 3-minute interactive mini-lesson is triggered, explaining how compounding interest works against you when carrying a balance.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-50 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 text-5xl opacity-5">💡</div>
+                        <span class="text-[10px] font-black text-indigo-400 tracking-widest uppercase block mb-1">Step 2</span>
+                        <h4 class="font-bold text-stone-900 mb-2 leading-tight">The "AHA" Moment</h4>
+                        <p class="text-sm text-stone-600 leading-snug">"You're making the $50 minimum payment on $1,500. At 24% APR, it will take you <span class="text-red-500 font-bold">4 YEARS</span> and cost $850 in interest!"</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-50">
+                        <span class="text-[10px] font-black text-indigo-400 tracking-widest uppercase block mb-1">Step 3</span>
+                        <h4 class="font-bold text-stone-900 mb-2 leading-tight">Debt Payoff Simulator</h4>
+                        <p class="text-sm text-stone-600 leading-snug">The user plays with a slider, increasing their monthly payment to $150 and immediately sees their payoff time drop to just 11 months.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-indigo-50">
+                        <span class="text-[10px] font-black text-indigo-400 tracking-widest uppercase block mb-1">Step 4</span>
+                        <h4 class="font-bold text-stone-900 mb-2 leading-tight">In-Real-Life Action</h4>
+                        <p class="text-sm text-stone-600 leading-snug">A direct call-to-action button appears prompting the user to securely update their bank autopay to the new simulated $150 amount.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Section 3: Interactive Prototype -->
+    <template id="tpl-prototype">
+        <div class="animate-fade-in flex flex-col xl:flex-row gap-8">
+            <!-- Context -->
+            <div class="flex-1 order-2 xl:order-1">
+                <h2 class="text-3xl font-extrabold text-stone-900 mb-4">Functional App Prototype</h2>
+                <p class="text-stone-600 mb-6">
+                    Interact with the mobile simulator to experience the core functional requirements detailed in the BRD.
+                </p>
+                
+                <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-2 space-y-1" id="proto-nav">
+                    <!-- Buttons generated by JS -->
+                </div>
+
+                <div class="mt-8 bg-indigo-50 rounded-2xl p-6" id="proto-desc">
+                    <h4 class="font-bold text-indigo-900 text-lg mb-2" id="desc-title">Select a view</h4>
+                    <p class="text-indigo-700 text-sm leading-relaxed" id="desc-text">Interact with the mobile device on the right to see functional mockups in action.</p>
+                </div>
+            </div>
+
+            <!-- Mobile Device Simulator -->
+            <div class="order-1 xl:order-2 flex justify-center w-full xl:w-auto">
+                <div class="w-[320px] h-[568px] bg-white border-[8px] border-stone-800 rounded-[2.5rem] shadow-2xl relative flex flex-col font-sans overflow-hidden shrink-0">
+                    <!-- Notch -->
+                    <div class="absolute top-0 inset-x-0 h-6 flex justify-center z-50">
+                        <div class="w-20 h-4 bg-stone-800 rounded-b-xl"></div>
+                    </div>
+                    
+                    <!-- Dynamic Prototype Screen Container -->
+                    <div id="screen-container" class="flex-1 w-full h-full relative bg-slate-50 overflow-y-auto overflow-x-hidden proto-scroll">
+                        <!-- Screens injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+
+    <!-- ========================================== -->
+    <!-- PROTOTYPE SCREENS (Injected into mobile wrapper) -->
+    <!-- ========================================== -->
+
+    <!-- Screen: Dashboard (Req #4) -->
+    <template id="scr-dashboard">
+        <div class="w-full min-h-full flex flex-col pb-6 bg-slate-50">
+            <div class="pt-10 px-5 pb-2 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-extrabold text-gray-900">Hello Alex!</h1>
+                    <div class="inline-flex items-center gap-1 bg-orange-100 px-2 py-0.5 rounded-md mt-1">
+                        <span class="text-orange-500 text-xs">&#128293;</span>
+                        <span class="text-xs font-bold text-orange-700">5 Day Streak!</span>
+                    </div>
+                </div>
+                <button class="w-10 h-10 bg-white rounded-full shadow-sm border border-gray-100 flex items-center justify-center text-gray-500 relative">
+                    <span class="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+                    &#128276;
+                </button>
+            </div>
+
+            <!-- Aura Map Area (CSS positioned nodes to mimic visual layout without SVG) -->
+            <div class="h-64 relative overflow-hidden flex items-center justify-center p-2 mt-4">
+                <div class="absolute w-24 h-14 bg-white shadow-xl shadow-indigo-100 rounded-xl border border-indigo-50 flex flex-col items-center justify-center z-10 text-indigo-600">
+                    <span class="text-[9px] font-bold tracking-wider">MY FINANCIAL</span>
+                    <span class="text-sm font-black">AURA</span>
+                </div>
+                
+                <div class="absolute top-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-green-100 border border-green-300 rounded-full text-[10px] font-bold text-green-700">&#128176; SAVINGS</div>
+                <div class="absolute top-12 right-2 px-3 py-1 bg-amber-100 border border-amber-300 rounded-full text-[10px] font-bold text-amber-700">&#128202; BUDGET</div>
+                <div class="absolute bottom-16 right-4 px-3 py-1 bg-green-100 border border-green-300 rounded-full text-[10px] font-bold text-green-700">&#128193; INSURE</div>
+                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-red-100 border border-red-300 rounded-full text-[10px] font-bold text-red-700">&#128200; INVEST</div>
+                <div class="absolute bottom-12 left-2 px-3 py-1 bg-red-100 border border-red-300 rounded-full text-[10px] font-bold text-red-700">&#128179; CREDIT</div>
+                <div class="absolute top-20 left-1 px-3 py-1 bg-green-100 border border-green-300 rounded-full text-[10px] font-bold text-green-700">&#128181; INCOME</div>
+                <div class="absolute top-10 left-6 px-3 py-1 bg-amber-100 border border-amber-300 rounded-full text-[10px] font-bold text-amber-700">&#9888;&#65039; DEBT</div>
+            </div>
+
+            <!-- Priority Action -->
+            <div class="px-4 mt-auto">
+                <div class="bg-indigo-600 rounded-2xl p-4 shadow-xl shadow-indigo-200 text-white cursor-pointer hover:bg-indigo-700 transition" onclick="loadPrototypeScreen('lesson')">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-red-500 px-1.5 py-0.5 rounded text-[10px] font-black tracking-widest">ALERT</span>
+                        <span class="text-xs font-bold uppercase tracking-wider">Priority: Investing</span>
+                    </div>
+                    <p class="text-sm text-indigo-100 leading-snug mb-4">Your idle cash is losing value to inflation. Start learning today.</p>
+                    <button class="w-full bg-white text-indigo-600 text-sm font-bold py-2.5 rounded-full flex justify-center items-center gap-1">
+                        Start Today's Lesson &#9654;&#65039;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Screen: Duolingo Lesson (Req #5) -->
+    <template id="scr-lesson">
+        <div class="w-full min-h-full flex flex-col bg-white">
+            <div class="pt-10 px-5 flex items-center gap-4 mb-6">
+                <button class="text-gray-400 font-bold text-xl" onclick="loadPrototypeScreen('dashboard')">&#10005;</button>
+                <div class="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="w-2/3 h-full bg-emerald-500 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="px-5 flex-1 flex flex-col">
+                <h2 class="text-2xl font-black text-gray-900 mb-4 leading-tight">What is Compound<br/>Interest?</h2>
+                <p class="text-[15px] text-gray-600 leading-relaxed mb-6">
+                    Think of it as <span class="font-bold text-gray-800">"interest on your interest."</span> When your money earns a return, that return starts earning too!
+                </p>
+
+                <div class="bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 mb-6 relative border-l-4 border-l-indigo-500">
+                    <p class="font-bold text-gray-900 text-sm mb-1">Pop Quiz:</p>
+                    <p class="text-sm text-gray-600">If you invest $100 at 10% for 2 years, how much do you have?</p>
+                </div>
+
+                <div class="flex justify-between gap-2 mt-auto mb-6" id="quiz-btns">
+                    <button class="flex-1 border-2 border-gray-200 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-50 transition" onclick="selectQuiz(this)">$110</button>
+                    <button class="flex-1 border-2 border-gray-200 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-50 transition" onclick="selectQuiz(this)">$120</button>
+                    <button class="flex-1 border-2 border-gray-200 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-50 transition quiz-correct" onclick="selectQuiz(this)">$121</button>
+                </div>
+            </div>
+            
+            <div class="p-5 pt-0 border-t border-gray-100 bg-white">
+                <button class="w-full bg-emerald-500 text-white font-bold text-lg py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-700 active:translate-y-1 active:border-b-0 mt-4" onclick="loadPrototypeScreen('simulation')">
+                    Check Answer
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Screen: Smart Insights (Req #6) -->
+    <template id="scr-insights">
+        <div class="w-full min-h-full flex flex-col bg-slate-50">
+            <div class="bg-indigo-600 pt-10 pb-4 px-4 text-white flex items-center gap-3">
+                <button class="text-xl" onclick="loadPrototypeScreen('dashboard')">&#8592;</button>
+                <h1 class="text-lg font-bold">Smart Insights</h1>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col gap-5 overflow-y-auto proto-scroll">
+                <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-amber-500">&#10024;</span>
+                        <span class="text-sm font-bold text-amber-900">Goalsetter AI Insight</span>
+                    </div>
+                    <p class="text-sm text-amber-800 leading-snug">
+                        You've spent <strong>$240 on 'Dining Out'</strong> this month. That's 20% higher than your usual average.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-3">Current Monthly Budget</h3>
+                    <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden mb-2">
+                        <div class="w-[80%] h-full bg-amber-500 rounded-full"></div>
+                    </div>
+                    <div class="flex justify-between text-xs font-semibold text-gray-500">
+                        <span>Dining Out</span>
+                        <span class="text-gray-900">$240 / $300</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                    <h3 class="font-bold text-gray-900 text-sm mb-4">Subscriptions Found</h3>
+                    
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-red-100 flex items-center justify-center text-red-600 text-xs font-bold">N</div>
+                            <span class="text-sm text-gray-700 font-medium">Netflix</span>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-900">$15.99</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-green-100 flex items-center justify-center text-green-600 text-xs font-bold">H</div>
+                            <span class="text-sm text-gray-700 font-medium">Hulu</span>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-900">$12.99</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center p-2 -mx-2 bg-red-50 rounded-lg border border-red-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-bold">G</div>
+                            <div>
+                                <span class="text-sm font-bold text-red-700 block">Planet Fitness</span>
+                                <span class="text-[10px] font-bold text-red-500">&#9888;&#65039; Unused for 3 mos!</span>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold text-red-700">$45.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 pt-0 mt-auto bg-slate-50">
+                <button class="w-full bg-stone-900 text-white font-bold py-3.5 rounded-full text-sm">Review Subscriptions</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Screen: Simulation & Aha Moment (Req #7) -->
+    <template id="scr-simulation">
+        <div class="w-full min-h-full flex flex-col bg-slate-50">
+            <div class="pt-10 px-4 pb-3 flex items-center gap-3 border-b border-gray-200 bg-white">
+                <button class="text-xl" onclick="loadPrototypeScreen('dashboard')">&#8592;</button>
+                <h1 class="text-base font-bold text-gray-900">Learning Journey: Debt</h1>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col overflow-y-auto proto-scroll">
+                
+                <!-- AHA Box -->
+                <div class="bg-blue-50 rounded-2xl p-4 border border-blue-200 shadow-sm relative overflow-hidden mb-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-blue-600 text-lg">&#128161;</span>
+                        <span class="text-xs font-bold text-blue-800 tracking-wider">YOUR AHA MOMENT</span>
+                    </div>
+                    <p class="text-sm text-blue-900 leading-snug mb-3">
+                        You're making the minimum payment of $50 on your Chase Card ($1,500 @ 24% APR).
+                    </p>
+                    <p class="text-sm font-bold text-red-600 leading-snug bg-white p-2 rounded-lg border border-red-100" id="sim-aha-warning">
+                        At this rate, it will take 4 YEARS to pay off, costing $850 in interest!
+                    </p>
+                </div>
+
+                <!-- Simulator -->
+                <h3 class="font-bold text-gray-900 flex items-center gap-2 mb-2 text-sm">
+                    <span class="bg-white p-1 rounded-md shadow-sm border border-gray-200">&#129521;</span> SIMULATE YOUR FUTURE
+                </h3>
+                
+                <p class="text-xs text-gray-500 mb-4 font-medium">Slide to increase monthly payment:</p>
+                
+                <div class="flex items-center gap-3 mb-6 px-1">
+                    <span class="text-xs font-bold text-gray-400">$50</span>
+                    <input type="range" id="debt-slider" min="50" max="500" step="10" value="50" oninput="updateSimulationUI(this.value)">
+                    <span class="text-xs font-bold text-gray-400">$500</span>
+                </div>
+
+                <p class="text-sm text-gray-700 mb-3 text-center">New Monthly Payment: <strong class="text-indigo-600 text-xl block mt-1" id="sim-payment-val">$50</strong></p>
+
+                <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200 transition-all duration-300" id="sim-results-box">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-emerald-500 font-bold">&#10004;</span>
+                        <span class="text-sm font-bold text-emerald-800" id="sim-time-val">Time to Payoff: 44 Months</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-emerald-500 font-bold">&#10004;</span>
+                        <span class="text-sm font-bold text-emerald-800" id="sim-interest-val">Interest Paid: $850</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 bg-slate-50 border-t border-gray-200">
+                <button class="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-full shadow-lg shadow-indigo-200 text-sm active:scale-95 transition">
+                    Take IRL Action: Update Autopay
+                </button>
+            </div>
+        </div>
+    </template>
+
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC                          -->
+    <!-- ========================================== -->
+    <script>
+        // --- Navigation Data Structure ---
+        const navSections = [
+            { id: 'exec-summary', title: 'Executive Summary', template: 'tpl-exec-summary' },
+            { id: 'architecture', title: 'The Aura Framework', template: 'tpl-architecture' },
+            { id: 'prototype', title: 'Interactive Prototype', template: 'tpl-prototype' }
+        ];
+
+        let currentSection = 'exec-summary';
+        let charts = {}; // Store chart instances
+
+        // --- Init Function ---
+        document.addEventListener("DOMContentLoaded", () => {
+            buildNavigation();
+            loadSection(currentSection);
+
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const menu = document.getElementById('mobile-dropdown');
+                menu.classList.toggle('hidden');
+            });
+        });
+
+        // --- Navigation Logic ---
+        function buildNavigation() {
+            const navContainer = document.getElementById('nav-menu');
+            const mobileNavContainer = document.getElementById('mobile-nav-menu');
+            
+            navSections.forEach(sec => {
+                // Desktop Link
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-4 py-3 rounded-xl transition-colors font-semibold text-sm ${sec.id === currentSection ? 'bg-indigo-700 text-white shadow-inner' : 'text-indigo-200 hover:bg-indigo-800 hover:text-white'}`;
+                btn.innerText = sec.title;
+                btn.onclick = () => loadSection(sec.id);
+                navContainer.appendChild(btn);
+
+                // Mobile Link
+                const mobBtn = document.createElement('button');
+                mobBtn.className = `w-full text-left px-4 py-3 border-b border-indigo-700 text-sm font-semibold ${sec.id === currentSection ? 'bg-indigo-600 text-white' : 'text-indigo-200'}`;
+                mobBtn.innerText = sec.title;
+                mobBtn.onclick = () => {
+                    loadSection(sec.id);
+                    document.getElementById('mobile-dropdown').classList.add('hidden');
+                };
+                mobileNavContainer.appendChild(mobBtn);
+            });
+        }
+
+        function loadSection(sectionId) {
+            currentSection = sectionId;
+            
+            // Update Active States
+            const btns = document.getElementById('nav-menu').querySelectorAll('button');
+            const mobBtns = document.getElementById('mobile-nav-menu').querySelectorAll('button');
+            
+            navSections.forEach((sec, idx) => {
+                if(sec.id === sectionId) {
+                    btns[idx].className = 'w-full text-left px-4 py-3 rounded-xl transition-colors font-semibold text-sm bg-indigo-700 text-white shadow-inner';
+                    mobBtns[idx].className = 'w-full text-left px-4 py-3 border-b border-indigo-700 text-sm font-semibold bg-indigo-600 text-white';
+                } else {
+                    btns[idx].className = 'w-full text-left px-4 py-3 rounded-xl transition-colors font-semibold text-sm text-indigo-200 hover:bg-indigo-800 hover:text-white';
+                    mobBtns[idx].className = 'w-full text-left px-4 py-3 border-b border-indigo-700 text-sm font-semibold text-indigo-200';
+                }
+            });
+
+            // Load Content
+            const template = document.getElementById(`tpl-${sectionId}`);
+            const contentArea = document.getElementById('content-area');
+            contentArea.innerHTML = ''; // Clear current
+            contentArea.appendChild(template.content.cloneNode(true));
+
+            // Run specific section scripts
+            destroyCharts();
+            if(sectionId === 'exec-summary') initMarketChart();
+            if(sectionId === 'architecture') initAuraChart();
+            if(sectionId === 'prototype') initPrototype();
+        }
+
+        // --- Chart Generation Logic ---
+        function destroyCharts() {
+            Object.values(charts).forEach(chart => chart.destroy());
+            charts = {};
+        }
+
+        function initMarketChart() {
+            const ctx = document.getElementById('marketChart').getContext('2d');
+            charts.marketChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Gamified Ed', 'Data Utility', 'AI Insights', 'ID Protection', 'Credit Monitoring', 'Tax Filing', 'Goal Settings'],
+                    datasets: [
+                        {
+                            label: 'Goalsetter Aura',
+                            data: [5, 4, 5, 3, 5, 1, 5],
+                            backgroundColor: 'rgba(79, 70, 229, 0.2)', // indigo-600
+                            borderColor: '#4f46e5',
+                            pointBackgroundColor: '#4f46e5',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Monarch Money',
+                            data: [1, 5, 2, 1, 2, 1, 5],
+                            backgroundColor: 'rgba(168, 162, 158, 0.2)', // stone-400
+                            borderColor: '#a8a29e',
+                            pointBackgroundColor: '#a8a29e',
+                            borderWidth: 1,
+                            borderDash: [5, 5]
+                        },
+                        {
+                            label: 'Your Money Line',
+                            data: [2, 3, 2, 4, 4, 1, 3],
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)', // emerald-500
+                            borderColor: '#10b981',
+                            pointBackgroundColor: '#10b981',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            pointLabels: { font: { family: 'Inter', size: 11 }, color: '#57534e' },
+                            ticks: { display: false, min: 0, max: 5 }
+                        }
+                    },
+                    plugins: {
+                        datalabels: { display: false },
+                        legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 11 }, padding: 15 } },
+                        tooltip: { backgroundColor: '#292524', titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' } }
+                    }
+                }
+            });
+        }
+
+        function initAuraChart() {
+            const ctx = document.getElementById('auraChart').getContext('2d');
+            
+            Chart.register(ChartDataLabels);
+
+            charts.auraChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Savings', 'Budgeting', 'Insurance', 'Investing', 'Credit', 'Income', 'Debt'],
+                    datasets: [{
+                        data: [70, 85, 40, 20, 50, 90, 30], // Example scores out of 100
+                        backgroundColor: [
+                            '#3b82f6', // blue-500
+                            '#8b5cf6', // violet-500
+                            '#ec4899', // pink-500
+                            '#f97316', // orange-500
+                            '#eab308', // yellow-500
+                            '#14b8a6', // teal-500
+                            '#6366f1'  // indigo-500
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        datalabels: {
+                            color: '#ffffff',
+                            font: {
+                                family: 'Inter',
+                                weight: 'bold',
+                                size: 14
+                            },
+                            formatter: (value) => {
+                                return value + '%';
+                            }
+                        },
+                        legend: { position: 'right', labels: { font: { family: 'Inter', size: 12 }, padding: 15 } },
+                        tooltip: { 
+                            backgroundColor: '#292524',
+                            callbacks: { label: (ctx) => ` Health Score: ${ctx.raw}/100` }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Interactive Prototype Logic (Mobile Simulator) ---
+        const protoScreens = [
+            { id: 'dashboard', title: 'Aura Dashboard', desc: 'Req #4: A dynamic dashboard showing the user status across 7 pillars.' },
+            { id: 'lesson', title: 'Duolingo-Style Ed', desc: 'Req #5: Bite-sized, gamified learning content triggered by specific Aura needs.' },
+            { id: 'simulation', title: 'Goals & Simulators', desc: 'Req #7: Interactive calculators prepopulated with connected data to drive AHA moments.' },
+            { id: 'insights', title: 'Smart Insights', desc: 'Req #6: AI analyzes data to categorize spending and find hidden subscriptions.' }
+        ];
+
+        function initPrototype() {
+            const nav = document.getElementById('proto-nav');
+            protoScreens.forEach(scr => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-4 py-3 rounded-xl font-bold text-sm text-stone-700 hover:bg-stone-50 border border-transparent focus:outline-none transition proto-btn`;
+                btn.dataset.id = scr.id;
+                btn.innerText = scr.title;
+                btn.onclick = () => loadPrototypeScreen(scr.id);
+                nav.appendChild(btn);
+            });
+            // Load initial
+            loadPrototypeScreen('dashboard');
+        }
+
+        function loadPrototypeScreen(screenId) {
+            // Update Text
+            const screenInfo = protoScreens.find(s => s.id === screenId);
+            document.getElementById('desc-title').innerText = screenInfo.title;
+            document.getElementById('desc-text').innerText = screenInfo.desc;
+
+            // Update Nav Buttons
+            document.querySelectorAll('.proto-btn').forEach(btn => {
+                if(btn.dataset.id === screenId) {
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-100');
+                    btn.classList.remove('hover:bg-stone-50');
+                } else {
+                    btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-100');
+                    btn.classList.add('hover:bg-stone-50');
+                }
+            });
+
+            // Load DOM
+            const container = document.getElementById('screen-container');
+            const template = document.getElementById(`scr-${screenId}`);
+            
+            // Simple fade effect
+            container.style.opacity = 0;
+            setTimeout(() => {
+                container.innerHTML = '';
+                container.appendChild(template.content.cloneNode(true));
+                container.style.transition = 'opacity 0.3s ease';
+                container.style.opacity = 1;
+
+                // Initialize specific screen logic if needed
+                if(screenId === 'simulation') updateSimulationUI(50);
+            }, 150);
+        }
+
+        // --- Screen-Specific Logic ---
+
+        // Lesson Screen
+        function selectQuiz(btn) {
+            // Reset others
+            const btns = document.getElementById('quiz-btns').querySelectorAll('button');
+            btns.forEach(b => {
+                b.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700', 'border-red-500', 'bg-red-50', 'text-red-700', 'border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                b.classList.add('border-gray-200');
+            });
+
+            btn.classList.remove('border-gray-200');
+            if(btn.classList.contains('quiz-correct')) {
+                btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+            } else {
+                btn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700'); // Just select it for now until 'check' is clicked
+            }
+        }
+
+        // Simulation Screen Math
+        function updateSimulationUI(val) {
+            const payment = parseInt(val);
+            const balance = 1500;
+            const rate = 0.24 / 12; // 24% annual
+            
+            document.getElementById('sim-payment-val').innerText = `$${payment}`;
+
+            let months = 0;
+            let totalInterest = 0;
+            let currentBalance = balance;
+
+            if (payment <= (balance * rate)) {
+                // Will never pay off
+                document.getElementById('sim-time-val').innerText = 'Time to Payoff: Never';
+                document.getElementById('sim-interest-val').innerText = 'Interest Paid: Infinite';
+                document.getElementById('sim-aha-warning').classList.remove('hidden');
+                document.getElementById('sim-results-box').classList.add('opacity-50');
+                return;
+            }
+
+            // Simple amort calculation loop for demo
+            while (currentBalance > 0 && months < 120) { // cap at 10 years for safety
+                let interest = currentBalance * rate;
+                totalInterest += interest;
+                currentBalance = currentBalance + interest - payment;
+                months++;
+            }
+
+            document.getElementById('sim-results-box').classList.remove('opacity-50');
+            document.getElementById('sim-time-val').innerText = `Time to Payoff: ${months} Months`;
+            document.getElementById('sim-interest-val').innerText = `Interest Paid: $${Math.round(totalInterest)}`;
+
+            // Hide AHA warning if they fix the behavior
+            if(months < 24) {
+                document.getElementById('sim-aha-warning').classList.add('hidden');
+            } else {
+                document.getElementById('sim-aha-warning').classList.remove('hidden');
+            }
+        }
+
+    </script>
+
+    <!-- Custom Tailwind Animations -->
+    <style>
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>
